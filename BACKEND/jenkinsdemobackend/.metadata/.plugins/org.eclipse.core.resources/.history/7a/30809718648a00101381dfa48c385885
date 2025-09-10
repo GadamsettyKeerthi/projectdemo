@@ -1,0 +1,50 @@
+package controller;
+
+import com.example.crudbackend.model.Item;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@CrossOrigin(origins = "http://localhost:3000") // React frontend access
+@RestController
+@RequestMapping("/items")
+public class ItemController {
+
+    private List<Item> items = new ArrayList<>();
+
+    // GET all items
+    @GetMapping
+    public List<Item> getAllItems() {
+        return items;
+    }
+
+    // POST add item
+    @PostMapping
+    public Item addItem(@RequestBody Item newItem) {
+        newItem.setId(System.currentTimeMillis()); // unique ID
+        items.add(newItem);
+        return newItem;
+    }
+
+    // PUT update item
+    @PutMapping("/{id}")
+    public Item updateItem(@PathVariable Long id, @RequestBody Item updatedItem) {
+        for (Item item : items) {
+            if (item.getId().equals(id)) {
+                item.setName(updatedItem.getName());
+                item.setQuantity(updatedItem.getQuantity());
+                item.setCost(updatedItem.getCost());
+                return item;
+            }
+        }
+        return null;
+    }
+
+    // DELETE item
+    @DeleteMapping("/{id}")
+    public String deleteItem(@PathVariable Long id) {
+        items.removeIf(item -> item.getId().equals(id));
+        return "Item deleted with id " + id;
+    }
+}
